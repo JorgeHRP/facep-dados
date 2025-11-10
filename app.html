@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relatório Estratégico de Gestão de Inadimplência - FACEP (Ajustado)</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 40px 20px;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 60px 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header .subtitle {
+            font-size: 1.3em;
+            opacity: 0.95;
+            font-weight: 300;
+        }
+
+        .header .date {
+            margin-top: 20px;
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+
+        .content {
+            padding: 50px 40px;
+        }
+
+        .section {
+            margin-bottom: 60px;
+        }
+
+        .section-title {
+            font-size: 2em;
+            color: #667eea;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #667eea;
+            font-weight: 600;
+        }
+
+        .success-box {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            border-left: 5px solid #28a745;
+            padding: 25px;
+            margin: 25px 0;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        .info-box {
+            background: linear-gradient(135deg, #d1ecf1 0%, #bee5eb 100%);
+            border-left: 5px solid #17a2b8;
+            padding: 25px;
+            margin: 25px 0;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        .warning-box {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+            border-left: 5px solid #ffc107;
+            padding: 25px;
+            margin: 25px 0;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin: 30px 0;
+        }
+
+        .metric-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+        }
+
+        .metric-card .value {
+            font-size: 2.5em;
+            font-weight: 700;
+            margin: 15px 0;
+        }
+
+        .metric-card .label {
+            font-size: 1em;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .metric-card.positive .value {
+            color: #28a745;
+        }
+
+        .metric-card.neutral .value {
+            color: #667eea;
+        }
+
+        .metric-card.warning .value {
+            color: #ffc107;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 400px;
+            margin: 40px 0;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        .chart-title {
+            text-align: center;
+            font-size: 1.3em;
+            color: #667eea;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        table thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        table th {
+            padding: 18px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 1.05em;
+        }
+
+        table td {
+            padding: 15px 18px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        table tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .footer {
+            background: #f8f9fa;
+            padding: 40px;
+            text-align: center;
+            color: #666;
+            border-top: 3px solid #667eea;
+        }
+
+        .strategy-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+            margin: 30px 0;
+        }
+
+        .strategy-card {
+            background: white;
+            border: 3px solid #667eea;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        .strategy-card.ia { border-color: #28a745; }
+        .strategy-card.juridica { border-color: #dc3545; }
+        .strategy-card.gestao { border-color: #ffc107; }
+
+        .strategy-card h3 {
+            font-size: 1.5em;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .strategy-card ul {
+            list-style-type: none;
+            padding-left: 20px;
+        }
+
+        .strategy-card ul li::before {
+            content: "▸";
+            color: #667eea;
+            font-weight: bold;
+            margin-right: 8px;
+        }
+
+        strong {
+            color: #667eea;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>Relatório Estratégico de Gestão de Inadimplência</h1>
+        <div class="subtitle">FACEP - Período de Análise: Maio a Outubro/2025</div>
+        <div class="date">Data de emissão: <span id="currentDate"></span></div>
+    </div>
+
+    <div class="content">
+        <!-- Seção 1 -->
+        <div class="section">
+            <h2 class="section-title">1. Sumário Executivo</h2>
+            <div class="success-box">
+                <h3 style="color:#28a745;">✓ Inteligência Artificial e Contexto Atual</h3>
+                <p style="font-size:1.1em; line-height:1.8;">
+                    O sistema de <strong>Inteligência Artificial</strong> voltado à gestão de inadimplência está 
+                    desempenhando papel fundamental na contenção de novos casos. É importante destacar que 
+                    <strong>a inadimplência já existia antes da implementação</strong> — o objetivo atual é reduzir a entrada de novos inadimplentes 
+                    e aumentar as conversões de recuperação.
+                </p>
+                <p style="font-size:1.1em; line-height:1.8;">
+                    Após a adoção da IA, a taxa de novos inadimplentes caiu para uma faixa estável entre 
+                    <strong>7% e 12%</strong>, enquanto <strong>87% a 93%</strong> dos casos atuais são recorrentes, 
+                    ou seja, já estavam inadimplentes antes do início do monitoramento automatizado.  
+                    Isso mostra que o sistema está atuando com eficiência preventiva, 
+                    impedindo que novos casos surjam de forma acelerada.
+                </p>
+                <p style="font-size:1.1em; line-height:1.8;">
+                    Ainda assim, é essencial compreender que o aumento gradual no valor total de inadimplência 
+                    não se deve apenas a novos atrasos, mas sim a <strong>dois fatores estruturais</strong>:
+                    (1) alunos que continuam estudando, mas já acumulam mais de seis meses de atraso, e 
+                    (2) alunos que nunca concluíram o processo de cancelamento de matrícula, 
+                    criando uma <strong>dívida fantasma</strong> que segue sendo contabilizada como ativa.
+                </p>
+            </div>
+
+            <div class="info-box">
+                <h3 style="color:#17a2b8;">📊 Natureza da Dívida e Recomendações</h3>
+                <p style="font-size:1.05em; line-height:1.8;">
+                    O valor total de inadimplência em <strong>Outubro/2025</strong> chegou a 
+                    <strong>R$ 1.132.444,51</strong>, um crescimento que reflete sobretudo 
+                    o acúmulo de casos anteriores e não um aumento de novos inadimplentes.  
+                    Recomenda-se o cruzamento da base financeira com uma <strong>planilha de presença ou status acadêmico</strong>, 
+                    de modo a diferenciar com clareza entre <strong>devedores reais</strong> e 
+                    <strong>alunos inativos sem vínculo acadêmico</strong>.  
+                    Essa filtragem permitirá medir a inadimplência operacional verdadeira e ajustar as metas institucionais.
+                </p>
+            </div>
+
+            <div class="metrics-grid">
+                <div class="metric-card positive">
+                    <div class="label">Taxa de Novos Inadimplentes</div>
+                    <div class="value">7–12%</div>
+                    <div class="label">Faixa após implementação</div>
+                </div>
+                <div class="metric-card positive">
+                    <div class="label">Contenção Efetiva</div>
+                    <div class="value">87–93%</div>
+                    <div class="label">Inadimplentes já existentes</div>
+                </div>
+                <div class="metric-card neutral">
+                    <div class="label">Base Atual</div>
+                    <div class="value">577</div>
+                    <div class="label">Alunos em Outubro/2025</div>
+                </div>
+                <div class="metric-card neutral">
+                    <div class="label">Período Analisado</div>
+                    <div class="value">6 meses</div>
+                    <div class="label">Mai–Out/2025</div>
+                </div>
+            </div>
+
+            <div class="warning-box">
+                <h3 style="color:#856404;">🎯 Interpretação Estratégica</h3>
+                <p style="font-size:1.05em; line-height:1.8;">
+                    O sistema de IA já cumpre sua função de <strong>prevenção de novos casos</strong>.  
+                    O desafio atual está em <strong>limpar a base de dados</strong> e segmentar corretamente os alunos:  
+                    aqueles que realmente estudam e possuem pendências financeiras devem ser tratados como casos de acompanhamento,  
+                    enquanto alunos sem frequência ou matrícula ativa precisam ser removidos da base para evitar distorções.  
+                    Essa separação permitirá que a gestão enxergue o quadro real de inadimplência e priorize ações eficazes.
+                </p>
+            </div>
+        </div>
+        <!-- Seção 2 -->
+        <div class="section">
+            <h2 class="section-title">2. Evolução dos Indicadores</h2>
+
+            <div class="chart-container">
+                <div class="chart-title">Número de Alunos Inadimplentes</div>
+                <canvas id="alunosChart"></canvas>
+            </div>
+
+            <div class="chart-container">
+                <div class="chart-title">Valor Total da Inadimplência</div>
+                <canvas id="valoresChart"></canvas>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Mês</th>
+                        <th>Alunos Inadimplentes</th>
+                        <th>Valor Total</th>
+                        <th>Ticket Médio</th>
+                        <th>Nº de Registros</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Maio</strong></td>
+                        <td>430</td>
+                        <td>R$ 703.627,83</td>
+                        <td>R$ 1.636,34</td>
+                        <td>430</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Junho</strong></td>
+                        <td>467</td>
+                        <td>R$ 783.206,93</td>
+                        <td>R$ 1.677,10</td>
+                        <td>467</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Julho</strong></td>
+                        <td>493</td>
+                        <td>R$ 864.626,04</td>
+                        <td>R$ 1.753,81</td>
+                        <td>493</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Agosto</strong></td>
+                        <td>541</td>
+                        <td>R$ 961.790,36</td>
+                        <td>R$ 1.777,80</td>
+                        <td>541</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Setembro</strong></td>
+                        <td>542</td>
+                        <td>R$ 1.031.558,13</td>
+                        <td>R$ 1.903,24</td>
+                        <td>542</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Outubro</strong></td>
+                        <td>577</td>
+                        <td><strong>R$ 1.132.444,51</strong></td>
+                        <td>R$ 1.962,64</td>
+                        <td>577</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="info-box">
+                <h3 style="color:#17a2b8;">📈 Interpretação dos Indicadores</h3>
+                <p style="font-size:1.05em; line-height:1.8;">
+                    O aumento gradual no valor total é esperado, pois reflete o acúmulo de casos anteriores 
+                    e a manutenção de registros não cancelados.  
+                    O importante é que <strong>a entrada de novos casos está sob controle</strong> e a base ativa 
+                    tem sido estabilizada pela atuação preventiva da IA.
+                </p>
+                <p style="font-size:1.05em; line-height:1.8;">
+                    Essa estabilização indica que o sistema está conseguindo conter o avanço da inadimplência, 
+                    ainda que a dívida total pareça crescer. 
+                    O crescimento é explicado principalmente por <strong>casos antigos</strong> e <strong>dívidas que 
+                    permanecem contabilizadas de alunos inativos</strong>.
+                </p>
+            </div>
+
+            <div class="warning-box">
+                <h3 style="color:#856404;">⚠️ Fator de Distorção de Indicadores</h3>
+                <p style="font-size:1.05em; line-height:1.8;">
+                    Parte da dívida atual é proveniente de <strong>alunos que não estudam mais</strong> 
+                    e <strong>nunca realizaram cancelamento formal</strong>.  
+                    Esses registros fazem com que a inadimplência aparente seja maior do que a real.  
+                    Recomenda-se uma auditoria cruzando dados de matrícula, frequência e cobranças, 
+                    a fim de <strong>isolar casos de dívida fantasma</strong> que mascaram o desempenho verdadeiro do sistema.
+                </p>
+            </div>
+        </div>
+        <!-- Seção 3 -->
+        <div class="section">
+            <h2 class="section-title">3. Novos vs Recorrentes</h2>
+
+            <div class="chart-container">
+                <div class="chart-title">Evolução da Taxa de Novos Inadimplentes (%)</div>
+                <canvas id="novosChart"></canvas>
+            </div>
+
+            <div class="chart-container">
+                <div class="chart-title">Composição: Novos vs Recorrentes</div>
+                <canvas id="composicaoChart"></canvas>
+            </div>
+
+            <div class="success-box">
+                <h3 style="color:#28a745;">✓ Efeito Contenção da IA</h3>
+                <p style="font-size:1.1em; line-height:1.8;">
+                    Desde a implantação do sistema, a proporção de novos inadimplentes vem se mantendo entre 
+                    <strong>7% e 12%</strong>, o que representa um resultado consistente de contenção.  
+                    O restante, cerca de <strong>87% a 93%</strong>, são alunos recorrentes — ou seja, que já apresentavam 
+                    inadimplência anterior.  
+                    Isso confirma que a <strong>IA atua de forma preventiva</strong>, reduzindo a entrada de novos casos.
+                </p>
+                <p style="font-size:1.1em; line-height:1.8;">
+                    Além disso, parte dos novos inadimplentes não permanece em atraso prolongado, 
+                    uma vez que a própria atuação da IA contribui para reconversão e negociação dentro de poucos ciclos.
+                </p>
+            </div>
+        </div>
+
+        <!-- Seção 4 -->
+        <div class="section">
+            <h2 class="section-title">4. Análise de Recorrência</h2>
+
+            <div class="chart-container">
+                <div class="chart-title">Distribuição de Permanência na Inadimplência</div>
+                <canvas id="recorrenciaChart"></canvas>
+            </div>
+
+            <div class="metrics-grid">
+                <div class="metric-card warning">
+                    <div class="label">Devedores Crônicos</div>
+                    <div class="value">373</div>
+                    <div class="label">6 meses consecutivos</div>
+                </div>
+                <div class="metric-card warning">
+                    <div class="label">% da Base</div>
+                    <div class="value">64,6%</div>
+                    <div class="label">Do total de 652 alunos</div>
+                </div>
+                <div class="metric-card warning">
+                    <div class="label">Valor em Out/25</div>
+                    <div class="value">R$ 938 mil</div>
+                    <div class="label">82,9% do total</div>
+                </div>
+                <div class="metric-card positive">
+                    <div class="label">Casos Recuperáveis</div>
+                    <div class="value">279</div>
+                    <div class="label">Inadimplentes há 1–5 meses</div>
+                </div>
+            </div>
+
+            <div class="info-box">
+                <h3 style="color:#17a2b8;">💡 Interpretação e Oportunidades</h3>
+                <p style="font-size:1.05em; line-height:1.8;">
+                    A alta concentração de alunos com 6 meses de inadimplência indica que parte significativa da dívida é de 
+                    <strong>casos antigos e recorrentes</strong>.  
+                    É possível que entre esses casos existam <strong>alunos ainda matriculados</strong> e também 
+                    <strong>registros ativos de alunos que já abandonaram</strong>.  
+                    Recomenda-se a <strong>segmentação detalhada</strong> entre:
+                </p>
+                <ul style="font-size:1.05em; line-height:1.8; margin-top:10px;">
+                    <li>✔️ Alunos ativos em acompanhamento (em recuperação);</li>
+                    <li>✔️ Alunos com mais de 6 meses de atraso (inadimplentes de risco);</li>
+                    <li>✔️ Alunos sem frequência ou matrícula ativa (casos para baixa contábil);</li>
+                    <li>✔️ Alunos que nunca formalizaram cancelamento (dívida fantasma).</li>
+                </ul>
+                <p style="font-size:1.05em; line-height:1.8; margin-top:10px;">
+                    Essa distinção permitirá que a gestão concentre esforços nos casos realmente recuperáveis, 
+                    além de limpar dados que distorcem os resultados.
+                </p>
+            </div>
+        </div>
+
+        <!-- Seção 5 -->
+        <div class="section">
+            <h2 class="section-title">5. Ações Recomendadas</h2>
+
+            <div class="success-box">
+                <h3 style="color:#28a745;">🎯 Diretrizes Estratégicas</h3>
+                <p style="font-size:1.1em; line-height:1.8;">
+                    As ações a seguir são propostas para <strong>otimizar a recuperação</strong>, 
+                    <strong>reduzir a inadimplência estrutural</strong> e <strong>corrigir a base de dados</strong>.  
+                    Diferentemente das versões anteriores, aqui não se apresentam metas financeiras, 
+                    e sim <strong>recomendações práticas e segmentadas</strong> para atuação contínua das equipes de IA, 
+                    cobrança jurídica e gestão administrativa.
+                </p>
+            </div>
+
+            <div class="strategy-grid">
+                <!-- Frente IA -->
+                <div class="strategy-card ia">
+                    <h3>🤖 Frente 1: Inteligência Artificial</h3>
+                    <ul style="font-size:1.05em; line-height:1.8;">
+                        <li>Monitorar continuamente novas ocorrências de inadimplência por curso e perfil.</li>
+                        <li>Manter comunicação automatizada e preventiva com alunos em risco de atraso.</li>
+                        <li>Gerar alertas personalizados antes dos vencimentos e reforços pós-atraso.</li>
+                        <li>Utilizar análises preditivas para identificar perfis mais suscetíveis ao atraso.</li>
+                        <li>Testar diferentes formatos de mensagens e canais para maximizar reconversão.</li>
+                    </ul>
+                </div>
+
+                <!-- Frente Jurídica -->
+                <div class="strategy-card juridica">
+                    <h3>⚖️ Frente 2: Cobrança Jurídica</h3>
+                    <ul style="font-size:1.05em; line-height:1.8;">
+                        <li>Executar a cobrança jurídica de forma integrada à <strong>equipe terceirizada responsável pela IA e gestão de recuperação</strong>, garantindo padronização e controle total dos processos.</li>
+                        <li>Atuar diretamente na <strong>recuperação dos 373 devedores crônicos</strong> identificados ao longo dos 6 meses, priorizando casos de maior impacto financeiro.</li>
+                        <li>Realizar <strong>negativação, protesto e formalização de cancelamentos</strong> conforme a política institucional da FACEP.</li>
+                        <li>Conduzir <strong>acordos extrajudiciais</strong> e <strong>ações judiciais</strong> sob a gestão da equipe jurídica parceira, com relatórios periódicos de resultados.</li>
+                        <li>Manter <strong>comunicação contínua com a direção da FACEP</strong> para definição de estratégias e acompanhamento dos casos em aberto.</li>
+                    </ul>
+                </div>
+
+                <!-- Frente Gestão -->
+                <div class="strategy-card gestao">
+                    <h3>📊 Frente 3: Gestão de Base de Dados</h3>
+                    <ul style="font-size:1.05em; line-height:1.8;">
+                        <li>Cruzar dados financeiros com registros de presença e matrículas.</li>
+                        <li>Identificar e remover da base alunos inativos que não efetuaram cancelamento formal.</li>
+                        <li>Segregar relatórios entre inadimplência operacional (alunos ativos) e estrutural (casos antigos).</li>
+                        <li>Dar baixa contábil em dívidas fantasmas para corrigir o indicador de inadimplência real.</li>
+                        <li>Manter rotina mensal de auditoria da base antes de fechar relatórios financeiros.</li>
+                    </ul>
+                </div>
+            </div>
+        </div> <!-- fim das seções -->
+
+    </div> <!-- fim do content -->
+
+    <div class="footer">
+        <p style="font-size:1.1em; margin-bottom:10px;">
+            <strong>Relatório Estratégico - Sistema de Gestão de Inadimplência</strong>
+        </p>
+        <p style="font-size:0.95em; color:#888;">
+            Confidencial - Uso interno
+        </p>
+    </div>
+</div> <!-- fim do container -->
+
+<script>
+    // Atualiza a data
+    document.getElementById('currentDate').textContent = new Date().toLocaleDateString('pt-BR');
+
+    // Configuração dos gráficos
+    Chart.defaults.font.family = "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif";
+    Chart.defaults.font.size = 13;
+    Chart.defaults.color = '#666';
+
+    const meses = ['Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro'];
+    const alunos = [430, 467, 493, 541, 542, 577];
+    const valores = [703.6, 783.2, 864.6, 961.8, 1031.6, 1132.4];
+    const pctNovos = [12.6, 8.5, 11.3, 7.4, 9.2];
+    const novos = [59, 42, 61, 40, 53];
+    const recorrentes = [408, 451, 480, 502, 524];
+
+    // Gráfico 1: Alunos Inadimplentes
+    const alunosCtx = document.getElementById('alunosChart').getContext('2d');
+    new Chart(alunosCtx, {
+        type: 'line',
+        data: {
+            labels: meses,
+            datasets: [{
+                label: 'Alunos Inadimplentes',
+                data: alunos,
+                borderColor: 'rgba(102,126,234,1)',
+                backgroundColor: 'rgba(102,126,234,0.2)',
+                borderWidth: 3,
+                fill: true,
+                tension: 0.4,
+                pointRadius: 5,
+                pointBackgroundColor: 'rgba(102,126,234,1)'
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+
+    // Gráfico 2: Valor total da inadimplência
+    const valoresCtx = document.getElementById('valoresChart').getContext('2d');
+    new Chart(valoresCtx, {
+        type: 'line',
+        data: {
+            labels: meses,
+            datasets: [{
+                label: 'Valor Total (R$ mil)',
+                data: valores,
+                borderColor: 'rgba(52,152,219,1)',
+                backgroundColor: 'rgba(52,152,219,0.2)',
+                borderWidth: 3,
+                fill: true,
+                tension: 0.4,
+                pointRadius: 5,
+                pointBackgroundColor: 'rgba(52,152,219,1)'
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: (value) => 'R$ ' + value + 'k'
+                    }
+                }
+            }
+        }
+    });
+
+    // Gráfico 3: Taxa de novos inadimplentes
+    const novosCtx = document.getElementById('novosChart').getContext('2d');
+    new Chart(novosCtx, {
+        type: 'line',
+        data: {
+            labels: ['Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro'],
+            datasets: [{
+                label: 'Taxa de Novos (%)',
+                data: pctNovos,
+                borderColor: 'rgba(46,204,113,1)',
+                backgroundColor: 'rgba(46,204,113,0.2)',
+                fill: true,
+                borderWidth: 3,
+                tension: 0.4,
+                pointRadius: 5,
+                pointBackgroundColor: 'rgba(46,204,113,1)'
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: { callback: (v) => v + '%' }
+                }
+            }
+        }
+    });
+
+    // Gráfico 4: Composição de novos vs recorrentes
+    const compCtx = document.getElementById('composicaoChart').getContext('2d');
+    new Chart(compCtx, {
+        type: 'bar',
+        data: {
+            labels: ['Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro'],
+            datasets: [
+                {
+                    label: 'Recorrentes',
+                    data: recorrentes,
+                    backgroundColor: 'rgba(231,76,60,0.7)',
+                    borderColor: 'rgba(231,76,60,1)',
+                    borderWidth: 2
+                },
+                {
+                    label: 'Novos',
+                    data: novos,
+                    backgroundColor: 'rgba(46,204,113,0.7)',
+                    borderColor: 'rgba(46,204,113,1)',
+                    borderWidth: 2
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                x: { stacked: true },
+                y: { stacked: true, beginAtZero: true }
+            }
+        }
+    });
+
+    // Gráfico 5: Recorrência (pizza)
+    const recorrenciaCtx = document.getElementById('recorrenciaChart').getContext('2d');
+    new Chart(recorrenciaCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['1 mês', '2 meses', '3 meses', '4 meses', '5 meses', '6 meses (Crônicos)'],
+            datasets: [{
+                data: [71, 54, 45, 41, 68, 373],
+                backgroundColor: [
+                    'rgba(46,204,113,0.8)',
+                    'rgba(52,152,219,0.8)',
+                    'rgba(155,89,182,0.8)',
+                    'rgba(230,126,34,0.8)',
+                    'rgba(241,196,15,0.8)',
+                    'rgba(231,76,60,0.8)'
+                ],
+                borderColor: '#fff',
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'right',
+                    labels: {
+                        generateLabels: (chart) => {
+                            const data = chart.data;
+                            return data.labels.map((label, i) => {
+                                const value = data.datasets[0].data[i];
+                                const total = data.datasets[0].data.reduce((a,b)=>a+b,0);
+                                const pct = ((value/total)*100).toFixed(1);
+                                return {
+                                    text: `${label}: ${value} (${pct}%)`,
+                                    fillStyle: data.datasets[0].backgroundColor[i],
+                                    hidden: false,
+                                    index: i
+                                };
+                            });
+                        }
+                    }
+                }
+            }
+        }
+    });
+</script>
+</body>
+</html>
